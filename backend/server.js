@@ -35,7 +35,13 @@ app.use(express.json());
 // Use environment variable for secure connection string
 // NOTE: During local development, replace the placeholder below with a dummy URL to run.
 // Example: postgresql://postgres:password@localhost:5432/taskcalendar
-const DATABASE_URL = process.env.DATABASE_URL || 'postgresql://user:password@host:port/dbname'; 
+
+const DATABASE_URL = process.env.DATABASE_URL;
+
+if (!DATABASE_URL) {
+    console.error("CRITICAL ERROR: DATABASE_URL environment variable is not set.");
+    // In a real scenario, you'd throw an error here to prevent server startup
+}
 
 // 1. Initialize PostgreSQL Connection Pool
 const pool = new Pool({
