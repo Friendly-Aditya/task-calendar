@@ -1,38 +1,142 @@
-.App {
-  text-align: center;
-}
-
-.App-logo {
-  height: 40vmin;
-  pointer-events: none;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .App-logo {
-    animation: App-logo-spin infinite 20s linear;
+.react-calendar__month-view__days {
+   display: grid !important;
+   /* USE FLEXIBLE sizing instead of fixed 120px */
+   grid-template-columns: repeat(7, 1fr) !important; /* Use 1fr for equal, flexible columns */
+   gap: 5px !important; /* Reduced gap for mobile flexibility */
   }
-}
 
-.App-header {
-  background-color: #282c34;
-  min-height: 100vh;
+  .custom-tile {
+     height: auto !important; /* Let height adjust based on content/padding */
+     width: 100% !important; /* Always fill grid column */
+     aspect-ratio: 1 / 1; /* Keep tiles square, essential for responsive height */
+     border-radius: 10px !important;
+     position: relative;
+     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1) !important;
+     border: none !important;
+     overflow: hidden;
+     padding: 5px; /* Add padding for inner content */
+    }
+
+/* Current month background */
+.react-calendar__month-view__days__day--weekend,
+.react-calendar__month-view__days__day {
+  background: #DBFFFF !important;
+}
+/* Previous and next month background */
+.react-calendar__month-view__days__day--neighboringMonth {
+  background: #E9F5F5 !important;
+}
+/* Content wrapper: Flex column to divide into regions */
+.tile-content-wrapper {
   display: flex;
   flex-direction: column;
+  height: 100%;
+  padding: 5px;
+  box-sizing: border-box;
+  background: #DBFFFF !important;
+  border-radius: 5px;
+}
+/* Top 20% spacer (empty, reserves space below date) */
+.tile-top-spacer {
+  height: 20%;
+}
+/* Middle 60%: Tasks area */
+.tile-tasks {
+  height: 60%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+}
+/* Task tile styling */
+.task-tile {
+  width: 80px;
+  height: 30px;
+  border-radius: 5px;
+  display: flex;
   align-items: center;
   justify-content: center;
-  font-size: calc(10px + 2vmin);
-  color: white;
+  font-size: 12px;
+  text-align: center;
+  padding: 0 5px;
+  box-sizing: border-box;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Bottom 20%: Footer with count left, more right */
+.tile-footer {
+  height: 20%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  color: #555;
+}
+.task-count {
+  text-align: left;
+}
+.read-more {
+  text-align: right;
+}
+/* Date number styling - Top-left in the absolute position */
+.custom-tile abbr {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  transform: translate(0, 0);
+  font-size: 16px;
+  font-weight: bold;
+  color: #000000;
+  z-index: 1;
+}
+/* Make previous and next month dates 50% transparent */
+.react-calendar__month-view__days__day--neighboringMonth .custom-tile abbr {
+  opacity: 0.5;
+}
+/* Remove active tile background */
+.react-calendar__tile--active {
+  background: #DBFFFF !important;
+  border-radius: 10px !important;
+}
+/* Align and style weekday labels - Adjusted to avoid month selector overlap */
+.react-calendar__month-view__weekdays {
+ display: grid !important;
+ grid-template-columns: repeat(7, 1fr) !important; /* Use 1fr to match the day grid */
+ text-align: center !important;
+ margin-bottom: 0 !important;
+ position: relative;
+ top: 0 !important; /* Removed negative top position */
 }
 
-.App-link {
-  color: #61dafb;
+.react-calendar__month-view__weekdays__weekday {
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  color: #333333 !important;
+  padding: 5px 0 !important;
+  z-index: 1 !important;
 }
-
-@keyframes App-logo-spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
+/* Ensure navigation styling remains */
+.react-calendar__navigation {
+  margin-bottom: 20px;
+}
+/* Ensure modal overlay stays functional */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+}
+.react-calendar {
+  z-index: 1000; /* Ensure below popups */
+}
+.react-calendar__navigation,
+.react-calendar__month-view__weekdays,
+.custom-tile,
+.react-calendar__month-view__days__day {
+  z-index: 1000; /* Explicitly below popups */
 }
