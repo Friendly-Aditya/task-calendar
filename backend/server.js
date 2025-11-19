@@ -102,53 +102,78 @@ const dbGet = async (query, params = []) => {
 };
 
 // 2. Database Schema Initialization (Runs once on startup)
+// 2. Database Schema Initialization (Runs once on startup)
 pool.connect((err, client, done) => {
   if (err) {
-    console.error('Error connecting to PostgreSQL pool:', err.message);
-    return;
+      // 🛑 CRITICAL: If the database connection fails, log it AND terminate the process.
+      // This forces Render to detect the failure.
+      console.error('CRITICAL ERROR: Failed to connect to PostgreSQL pool:', err.message);
+      // We will not start the server if the DB is unavailable.
+      process.exit(1); 
   }
+  
   console.log('Connected to PostgreSQL pool.');
 
   // Use serial for auto-increment, TEXT for string data, and JSONB for storing the days array efficiently
   const schema = `
-    CREATE TABLE IF NOT EXISTS clients (
-      id SERIAL PRIMARY KEY,
-      name TEXT UNIQUE NOT NULL,
-      color TEXT NOT NULL
-    );
-    CREATE TABLE IF NOT EXISTS projects (
-      id SERIAL PRIMARY KEY,
-      name TEXT UNIQUE NOT NULL,
-      color TEXT NOT NULL
-    );
-    CREATE TABLE IF NOT EXISTS tasks (
-      id SERIAL PRIMARY KEY,
-      date TEXT NOT NULL,
-      task TEXT NOT NULL,
-      completed INTEGER NOT NULL,
-      color TEXT,
-      client_id INTEGER REFERENCES clients(id) ON DELETE CASCADE,
-      project_id INTEGER REFERENCES projects(id) ON DELETE CASCADE,
-      user_id INTEGER
-    );
-    CREATE TABLE IF NOT EXISTS templates (
-      id SERIAL PRIMARY KEY,
-      name TEXT UNIQUE NOT NULL,
-      client_id INTEGER REFERENCES clients(id) ON DELETE CASCADE,
-      days JSONB NOT NULL 
-    );
+      CREATE TABLE IF NOT EXISTS clients (
+          id SERIAL PRIMARY KEY,
+          name TEXT UNIQUE NOT NULL,
+          color TEXT NOT NULL
+      );
+      CREATE TABLE IF NOT EXISTS projects (
+          id SERIAL PRIMARY KEY,
+          name TEXT UNIQUE NOT NULL,
+          color TEXT NOT NULL
+      );
+      CREATE TABLE IF NOT EXISTS tasks (
+          id SERIAL PRIMARY KEY,
+          date TEXT NOT NULL,
+          task TEXT NOT NULL,
+          completed INTEGER NOT NULL,
+          color TEXT,
+          client_id INTEGER REFERENCES clients(id) ON DELETE CASCADE,
+          project_id INTEGER REFERENCES projects(id) ON DELETE CASCADE,
+          user_id INTEGER
+      );
+      CREATE TABLE IF NOT EXISTS templates (
+          id SERIAL PRIMARY KEY,
+          name TEXT UNIQUE NOT NULL,
+          client_id INTEGER REFERENCES clients(id) ON DELETE CASCADE,
+          days JSONB NOT NULL 
+      );
   `;
 
   // Execute schema creation
   client.query(schema, (err) => {
-    done(); // Release the client connection back to the pool
-    if (err) {
-      console.error('Error creating database schema:', err.message);
-    } else {
-      console.log('PostgreSQL schema created or confirmed.');
-    }
+      done(); // Release the client connection back to the pool
+      if (err) {
+          console.error('CRITICAL ERROR: Error creating database schema:', err.message);
+          process.exit(1); // Exit if essential schema creation fails
+      } else {
+          console.log('PostgreSQL schema created or confirmed.');
+          
+          // 🚀 START SERVER ONLY AFTER DB IS CONFIRMED AND SCHEMA IS READY
+          const PORT = process.env.PORT || 5001; // Use Render's assigned port if available
+          const HOST = '0.0.0.0'; 
+          
+          server.listen(PORT, HOST, () => {
+              console.log(`Server is LIVE on port ${PORT}`);
+              // NOTE: Removed local IP logging, which is irrelevant for cloud hosting
+          });
+      }
   });
 });
+
+// --- REMOVE THE OLD server.listen BLOCK FROM THE BOTTOM OF THE FILE ---
+/* const PORT = 5001;
+const HOST = '0.0.0.0'; // Binds to all network interfaces
+
+server.listen(PORT, HOST, () => {
+console.log(`Server running on port ${PORT} at http://${HOST}:${PORT}`);
+console.log(`Accessible on LAN via: http://192.168.1.103:${PORT}`);
+});
+*/
 
 // ---------------------------------------------------------------------
 // --- SOCKET.IO & API ROUTES (Converted to async/await) ---
@@ -567,13 +592,6 @@ app.delete('/api/templates/:id', async (req, res) => {
 });
 
 
-const PORT = 5001;
-const HOST = '0.0.0.0'; // Binds to all network interfaces
-
-server.listen(PORT, HOST, () => {
-console.log(`Server running on port ${PORT} at http://${HOST}:${PORT}`);
-console.log(`Accessible on LAN via: http://192.168.1.103:${PORT}`);
-});
 
 process.on('SIGINT', () => {
   console.log('Closing PostgreSQL pool.');
