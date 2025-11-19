@@ -10,6 +10,10 @@
   import EditTaskPopup from './components/EditTaskPopup';
   import io from 'socket.io-client';
 
+
+
+  const API_BASE_URL = process.env.REACT_APP_API_URL || 'https://task-calendar-api.onrender.com';
+
   interface Task {
     id: number;
     date: Date;
@@ -38,11 +42,11 @@
     color: string;
   }
 
-  const socket = io('http://192.168.1.103:5001', {
-    reconnectionAttempts: 5,
-    reconnectionDelay: 2000,
-    transports: ['websocket', 'polling'],
-  });
+  const socket = io(API_BASE_URL, {
+      reconnectionAttempts: 5,
+      reconnectionDelay: 2000,
+      transports: ['websocket', 'polling'],
+     });
 
   const debounce = (func: (...args: any[]) => void, wait: number) => {
     let timeout: NodeJS.Timeout;
@@ -91,12 +95,13 @@
     const [showEditTaskPopup, setShowEditTaskPopup] = useState(false);
     const [currentTask, setCurrentTask] = useState<Task | null>(null);
     const [projectName, setProjectName] = useState(''); // For SingleTaskPopup
+    
 
     // Fetch Tasks
     const fetchTasks = useCallback(
       debounce(() => {
         console.log('Fetching tasks from /api/tasks');
-        fetch('http://192.168.1.103:5001/api/tasks')
+        fetch('${API_BASE_URL}/api/tasks')
           .then((response) => {
             console.log('Received response from /api/tasks:', response.status);
             if (!response.ok) {
@@ -131,7 +136,7 @@
     const fetchTemplates = useCallback(
       debounce(() => {
         console.log('Fetching templates from /api/templates');
-        fetch('http://192.168.1.103:5001/api/templates')
+        fetch('${API_BASE_URL}/api/templates')
           .then((response) => {
             console.log('Received response from /api/templates:', response.status);
             if (!response.ok) {
@@ -160,7 +165,7 @@
     const fetchProjects = useCallback(
       debounce(() => {
         console.log('Fetching projects from /api/projects');
-        fetch('http://192.168.1.103:5001/api/projects')
+        fetch('${API_BASE_URL}/api/projects')
           .then((response) => {
             console.log('Received response from /api/projects:', response.status);
             if (!response.ok) {
@@ -351,7 +356,7 @@
         );
       
         // 2. Perform the API request to persist the change
-        fetch(`http://192.168.1.103:5001/api/tasks/${taskId}`, {
+        fetch(`${API_BASE_URL}/api/tasks/${taskId}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         // Send boolean status for clarity
@@ -388,7 +393,7 @@
               completed,
             }));
             for (const update of updates) {
-              const response = await fetch(`http://192.168.1.103:5001/api/tasks/${update.id}`, {
+              const response = await fetch(`${API_BASE_URL}/api/tasks/${update.id}`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ task: update.task, completed }),
@@ -399,7 +404,7 @@
               }
             }
           } else {
-            const response = await fetch(`http://192.168.1.103:5001/api/tasks/${taskId}`, {
+            const response = await fetch(`${API_BASE_URL}/api/tasks/${taskId}`, {
               method: 'PUT',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({ task: newText, completed }),
@@ -410,7 +415,7 @@
             }
           }
         } else {
-          const response = await fetch(`http://192.168.1.103:5001/api/tasks/${taskId}`, {
+          const response = await fetch(`${API_BASE_URL}/api/tasks/${taskId}`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ task: newText, completed }),
@@ -467,7 +472,7 @@
             console.error('Request to POST /api/clients timed out after 10s');
             controller.abort();
           }, 10000);
-          const clientResponse = await fetch('http://192.168.1.103:5001/api/clients', {
+          const clientResponse = await fetch('${API_BASE_URL}/api/clients', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ name: clientName, color: clientColor }),
@@ -500,7 +505,7 @@
             console.error('Request to POST /api/tasks/bulk timed out after 10s');
             taskController.abort();
           }, 10000);
-          const taskResponse = await fetch('http://192.168.1.103:5001/api/tasks/bulk', {
+          const taskResponse = await fetch('${API_BASE_URL}/api/tasks/bulk', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ tasks: tasksToSave }),
@@ -541,7 +546,7 @@
               console.error('Request to POST /api/clients timed out after 10s');
               controller.abort();
             }, 10000);
-            const clientResponse = await fetch('http://192.168.1.103:5001/api/clients', {
+            const clientResponse = await fetch('${API_BASE_URL}/api/clients', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({ name: clientName, color: clientColor }),
@@ -561,7 +566,7 @@
             console.error('Request to POST /api/templates timed out after 10s');
             controller.abort();
           }, 10000);
-          const templateResponse = await fetch('http://192.168.1.103:5001/api/templates', {
+          const templateResponse = await fetch('${API_BASE_URL}/api/templates', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ name: newTemplateName, client_id: clientId, days }),
@@ -616,7 +621,7 @@
         const timeoutId = setTimeout(() => {
           controller.abort();
         }, 10000);
-        const response = await fetch('http://192.168.1.103:5001/api/projects', {
+        const response = await fetch('${API_BASE_URL}/api/projects', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ name: effectiveProjectName, color: singleColor || '#000000' }),
@@ -694,7 +699,7 @@
         }, 60000);
         try {
           console.log('Attempting POST to /api/tasks/bulk');
-          const response = await fetch('http://192.168.1.103:5001/api/tasks/bulk', {
+          const response = await fetch('${API_BASE_URL}/api/tasks/bulk', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ tasks: tasksToSave }),
@@ -723,7 +728,7 @@
               taskController.abort();
             }, 10000);
             try {
-              const response = await fetch('http://192.168.1.103:5001/api/tasks', {
+              const response = await fetch('${API_BASE_URL}/api/tasks', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(task),
@@ -847,7 +852,7 @@
             console.error('Request to DELETE /api/clients timed out after 10s');
             controller.abort();
           }, 10000);
-          const response = await fetch(`http://192.168.1.103:5001/api/clients/${clientId}`, {
+          const response = await fetch(`${API_BASE_URL}/api/clients/${clientId}`, {
             method: 'DELETE',
             headers: { 'Content-Type': 'application/json' },
             signal: controller.signal,
@@ -878,7 +883,7 @@
             console.error('Request to DELETE /api/projects timed out after 10s');
             controller.abort();
           }, 10000);
-          const response = await fetch(`http://192.168.1.103:5001/api/projects/${projectId}`, {
+          const response = await fetch(`${API_BASE_URL}/api/projects/${projectId}`, {
             method: 'DELETE',
             headers: { 'Content-Type': 'application/json' },
             signal: controller.signal,
@@ -909,7 +914,7 @@
             console.error('Request to DELETE /api/templates timed out after 10s');
             controller.abort();
           }, 10000);
-          const response = await fetch(`http://192.168.1.103:5001/api/templates/${templateId}`, {
+          const response = await fetch(`${API_BASE_URL}/api/templates/${templateId}`, {
             method: 'DELETE',
             headers: { 'Content-Type': 'application/json' },
             signal: controller.signal,
