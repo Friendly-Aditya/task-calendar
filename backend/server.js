@@ -6,25 +6,33 @@ const { Server } = require('socket.io');
 
 const app = express();
 const server = http.createServer(app);
-const io = new Server(server, {
- cors: {
-  origin: [
+
+// New Vercel URL: https://task-calendar-app-orcin.vercel.app
+const ALLOWED_ORIGINS = [
   'http://localhost:5000',
-  'http://192.168.1.103:5000'
-  ], 
-  methods: ['GET', 'POST', 'PUT', 'DELETE'],
-  credentials: true,
- },
- });
+  'http://192.168.1.103:5000',
+  // 💡 CRITICAL FIX: Add the deployed Vercel Frontend URL
+  'https://task-calendar-app-orcin.vercel.app',
+  // Add Vercel subdomains (for preview deployments)
+  'https://task-calendar-app-orcin.vercel.app', 
+  // You can use a regex for Vercel if needed, but the explicit link is safest for now
+];
+
+const io = new Server(server, {
+  cors: {
+      origin: ALLOWED_ORIGINS, 
+      methods: ['GET', 'POST', 'PUT', 'DELETE'],
+      credentials: true,
+  },
+});
 
 app.use(cors({
-origin: [
- 'http://localhost:5000',
- 'http://192.168.1.103:5000'
-],
-methods: ['GET', 'POST', 'PUT', 'DELETE'],
-credentials: true,
+  origin: ALLOWED_ORIGINS,
+  methods: ['GET', 'POST', 'PUT', 'DELETE'],
+  credentials: true,
 }));
+
+app.use(express.json());
 
 app.use(express.json());
 
