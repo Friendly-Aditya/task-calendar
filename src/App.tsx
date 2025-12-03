@@ -101,7 +101,7 @@
     const fetchTasks = useCallback(
       debounce(() => {
         console.log('Fetching tasks from /api/tasks');
-        fetch('${API_BASE_URL}/api/tasks')
+        fetch(`${API_BASE_URL}/api/tasks`)
           .then((response) => {
             console.log('Received response from /api/tasks:', response.status);
             if (!response.ok) {
@@ -136,7 +136,7 @@
     const fetchTemplates = useCallback(
       debounce(() => {
         console.log('Fetching templates from /api/templates');
-        fetch('${API_BASE_URL}/api/templates')
+        fetch(`${API_BASE_URL}/api/templates`)
           .then((response) => {
             console.log('Received response from /api/templates:', response.status);
             if (!response.ok) {
@@ -165,7 +165,7 @@
     const fetchProjects = useCallback(
       debounce(() => {
         console.log('Fetching projects from /api/projects');
-        fetch('${API_BASE_URL}/api/projects')
+        fetch(`${API_BASE_URL}/api/projects`)
           .then((response) => {
             console.log('Received response from /api/projects:', response.status);
             if (!response.ok) {
@@ -472,7 +472,7 @@
             console.error('Request to POST /api/clients timed out after 10s');
             controller.abort();
           }, 10000);
-          const clientResponse = await fetch('${API_BASE_URL}/api/clients', {
+          const clientResponse = await fetch(`${API_BASE_URL}/api/clients`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ name: clientName, color: clientColor }),
@@ -505,7 +505,7 @@
             console.error('Request to POST /api/tasks/bulk timed out after 10s');
             taskController.abort();
           }, 10000);
-          const taskResponse = await fetch('${API_BASE_URL}/api/tasks/bulk', {
+          const taskResponse = await fetch(`${API_BASE_URL}/api/tasks/bulk`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ tasks: tasksToSave }),
@@ -546,7 +546,7 @@
               console.error('Request to POST /api/clients timed out after 10s');
               controller.abort();
             }, 10000);
-            const clientResponse = await fetch('${API_BASE_URL}/api/clients', {
+            const clientResponse = await fetch(`${API_BASE_URL}/api/clients`, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({ name: clientName, color: clientColor }),
@@ -566,7 +566,7 @@
             console.error('Request to POST /api/templates timed out after 10s');
             controller.abort();
           }, 10000);
-          const templateResponse = await fetch('${API_BASE_URL}/api/templates', {
+          const templateResponse = await fetch(`${API_BASE_URL}/api/templates`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ name: newTemplateName, client_id: clientId, days }),
@@ -621,7 +621,7 @@
         const timeoutId = setTimeout(() => {
           controller.abort();
         }, 10000);
-        const response = await fetch('${API_BASE_URL}/api/projects', {
+        const response = await fetch(`${API_BASE_URL}/api/projects`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ name: effectiveProjectName, color: singleColor || '#000000' }),
@@ -699,7 +699,7 @@
         }, 60000);
         try {
           console.log('Attempting POST to /api/tasks/bulk');
-          const response = await fetch('${API_BASE_URL}/api/tasks/bulk', {
+          const response = await fetch(`${API_BASE_URL}/api/tasks/bulk`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ tasks: tasksToSave }),
@@ -728,7 +728,7 @@
               taskController.abort();
             }, 10000);
             try {
-              const response = await fetch('${API_BASE_URL}/api/tasks', {
+              const response = await fetch(`${API_BASE_URL}/api/tasks`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(task),
