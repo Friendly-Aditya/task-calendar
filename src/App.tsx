@@ -148,7 +148,7 @@
             const transformedTemplates: Template[] = data.map((template: any) => ({
               id: template.id,
               name: template.name,
-              days: JSON.parse(template.days),
+              days: typeof template.days === 'string' ? JSON.parse(template.days) : template.days,
               client_id: template.client_id,
               client_name: template.client_name,
               client_color: template.client_color,
