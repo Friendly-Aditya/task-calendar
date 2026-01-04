@@ -140,6 +140,7 @@ pool.connect((err, client, done) => {
           task TEXT NOT NULL,
           completed INTEGER NOT NULL,
           color TEXT,
+          task_time TEXT, -- <--- Add this line
           client_id INTEGER REFERENCES clients(id) ON DELETE CASCADE,
           project_id INTEGER REFERENCES projects(id) ON DELETE CASCADE,
           user_id INTEGER
@@ -215,18 +216,21 @@ app.get('/api/tasks', async (req, res) => {
 
 // POST /api/tasks
 app.post('/api/tasks', async (req, res) => {
- const { date, task, completed, color, client_id, project_id, user_id } = req.body;
- console.log('Received POST /api/tasks:', { date, task, completed, color, client_id, project_id, user_id });
- if (!date || !task || completed === undefined) {
-  res.status(400).json({ error: 'Missing required fields' });
-  return;
- }
- const startTime = Date.now();
- try {
-  const result = await dbRun(
-    `INSERT INTO tasks (date, task, completed, color, client_id, project_id, user_id) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id`,
-    [date, task, completed ? 1 : 0, color || '#000000', client_id || null, project_id || null, user_id || null]
-  );
+  // Added task_time here
+  const { date, task, completed, color, client_id, project_id, user_id, task_time } = req.body;
+  console.log('Received POST /api/tasks:', { date, task, completed, color, client_id, project_id, user_id, task_time });
+  if (!date || !task || completed === undefined) {
+   res.status(400).json({ error: 'Missing required fields' });
+   return;
+  }
+  const startTime = Date.now();
+  try {
+   const result = await dbRun(
+     // Added task_time and $8 below
+     `INSERT INTO tasks (date, task, completed, color, client_id, project_id, user_id, task_time) VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id`,
+     [date, task, completed ? 1 : 0, color || '#000000', client_id || null, project_id || null, user_id || null, task_time || null]
+   );
+
   const lastID = result.lastID;
   console.log(`Inserted task with ID ${lastID} in ${Date.now() - startTime}ms`);
   const newTask = { id: lastID, date, task, completed: completed ? 1 : 0, color: color || '#000000', client_id: client_id || null };
@@ -258,7 +262,8 @@ app.post('/api/tasks/bulk', async (req, res) => {
 
     for (let index = 0; index < tasks.length; index++) {
       const task = tasks[index];
-      const { date, task: taskText, completed, color, client_id, project_id, user_id } = task;
+      // Added task_time here
+      const { date, task: taskText, completed, color, client_id, project_id, user_id, task_time } = task;
 
       if (!date || !taskText || completed === undefined) {
         await client.query('ROLLBACK');
@@ -266,11 +271,11 @@ app.post('/api/tasks/bulk', async (req, res) => {
       }
 
       const query = `
-        INSERT INTO tasks (date, task, completed, color, client_id, project_id, user_id) 
-        VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id
+        INSERT INTO tasks (date, task, completed, color, client_id, project_id, user_id, task_time) 
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id
       `;
-      const values = [date, taskText, completed ? 1 : 0, color || '#000000', client_id || null, project_id || null, user_id || null];
-      
+      // Added task_time to values list below
+      const values = [date, taskText, completed ? 1 : 0, color || '#000000', client_id || null, project_id || null, user_id || null, task_time || null];
       const result = await client.query(query, values);
       const lastID = result.rows[0].id;
       
