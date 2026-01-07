@@ -1,4 +1,5 @@
 import React from 'react';
+
 interface SingleTaskPopupProps {
   showSingleTaskPopup: boolean;
   setShowSingleTaskPopup: (show: boolean) => void;
@@ -6,6 +7,10 @@ interface SingleTaskPopupProps {
   setSingleTask: (task: string) => void;
   singleColor: string;
   setSingleColor: (color: string) => void;
+  // --- ADDED THESE TWO PROPS ---
+  singleTaskTime: string;
+  setSingleTaskTime: (time: string) => void;
+  // -----------------------------
   singleStartDate: Date | null;
   setSingleStartDate: (date: Date | null) => void;
   repeat: boolean;
@@ -15,10 +20,11 @@ interface SingleTaskPopupProps {
   selectedDays: string[];
   setSelectedDays: React.Dispatch<React.SetStateAction<string[]>>;
   saveSingleTask: () => void;
-  isSaving: boolean; // New prop for loading state
+  isSaving: boolean; 
   projectName: string;
-setProjectName: (name: string) => void;
+  setProjectName: (name: string) => void;
 }
+
 const SingleTaskPopup: React.FC<SingleTaskPopupProps> = ({
   showSingleTaskPopup,
   setShowSingleTaskPopup,
@@ -26,6 +32,10 @@ const SingleTaskPopup: React.FC<SingleTaskPopupProps> = ({
   setSingleTask,
   singleColor,
   setSingleColor,
+  // --- ADDED THESE TWO HERE ---
+  singleTaskTime,
+  setSingleTaskTime,
+  // -----------------------------
   singleStartDate,
   setSingleStartDate,
   repeat,
@@ -38,13 +48,17 @@ const SingleTaskPopup: React.FC<SingleTaskPopupProps> = ({
   isSaving,
 }) => {
   if (!showSingleTaskPopup) return null;
+
   const toggleDay = (day: string) => {
     setSelectedDays((prev: string[]) => prev.includes(day) ? prev.filter((d: string) => d !== day) : [...prev, day]);
   };
+
   const daysOfWeek = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday', 'Every Day'];
+  
   const closePopup = () => {
     setShowSingleTaskPopup(false);
   };
+
   return (
     <div style={{
       position: 'fixed',
@@ -55,10 +69,10 @@ const SingleTaskPopup: React.FC<SingleTaskPopupProps> = ({
       padding: '20px',
       borderRadius: '10px',
       boxShadow: '0 0 10px rgba(0,0,0,0.5)',
-      zIndex: 2000, // Match CSS
+      zIndex: 2000, 
       maxWidth: '400px',
       width: '80%',
-      overflow: 'auto' // Ensure internal scroll
+      overflow: 'auto' 
     }}>
       <h2>Add Single Task</h2>
       <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '20px' }}>
@@ -75,6 +89,14 @@ const SingleTaskPopup: React.FC<SingleTaskPopupProps> = ({
           value={singleColor}
           onChange={(e) => setSingleColor(e.target.value)}
           style={{ width: '50px', padding: '5px', borderRadius: '5px', border: '1px solid #ccc' }}
+          disabled={isSaving}
+        />
+        {/* --- TIME INPUT BOX --- */}
+        <input
+          type="time"
+          value={singleTaskTime}
+          onChange={(e) => setSingleTaskTime(e.target.value)}
+          style={{ padding: '5px', borderRadius: '5px', border: '1px solid #ccc' }}
           disabled={isSaving}
         />
       </div>
@@ -140,4 +162,5 @@ const SingleTaskPopup: React.FC<SingleTaskPopupProps> = ({
     </div>
   );
 };
+
 export default SingleTaskPopup;

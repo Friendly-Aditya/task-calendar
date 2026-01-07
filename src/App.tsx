@@ -19,6 +19,7 @@
     date: Date;
     task: string;
     completed: boolean; // Keep as boolean in frontend
+    task_time?: string;
     color: string;
     client?: { name: string; color: string };
     client_id?: number | null;
@@ -80,6 +81,7 @@
     const [showSingleTaskPopup, setShowSingleTaskPopup] = useState(false);
     const [singleTask, setSingleTask] = useState('');
     const [singleColor, setSingleColor] = useState('#000000');
+    const [singleTaskTime, setSingleTaskTime] = useState('');
     const [singleStartDate, setSingleStartDate] = useState<Date | null>(null);
     const [showMultipleTabsWarning, setShowMultipleTabsWarning] = useState(false);
     const [repeat, setRepeat] = useState(false);
@@ -118,6 +120,7 @@
               // SAFE: Convert 0/1 → false/true, fallback to false
               completed: task.completed === 1 || task.completed === true,
               color: task.color || (task.client_name ? task.client_color : task.project_color || '#000000'),
+              task_time: task.task_time,
               client: task.client_name ? { name: task.client_name, color: task.client_color } : undefined,
               client_id: task.client_id,
               project: task.project_name ? { name: task.project_name, color: task.project_color } : undefined,
@@ -181,6 +184,34 @@
       }, 500),
       []
     );
+
+    // --- NEW NOTIFICATION CHECKER ---
+useEffect(() => {
+  if (Notification.permission === "default") {
+    Notification.requestPermission();
+  }
+
+  const checkTasks = () => {
+    const now = new Date();
+    const currentTime = now.getHours().toString().padStart(2, '0') + ":" + 
+                        now.getMinutes().toString().padStart(2, '0');
+    const todayStr = now.toDateString();
+
+    tasks.forEach(t => {
+      const taskDate = new Date(t.date).toDateString();
+      // 1. Alert for tasks due RIGHT NOW
+      if (!t.completed && taskDate === todayStr && t.task_time === currentTime) {
+        new Notification("Task Reminder!", { body: `Time for: ${t.task}` });
+      }
+      // 2. Alert for PENDING tasks from previous days at 9:00 AM
+      if (!t.completed && new Date(t.date) < now && taskDate !== todayStr && currentTime === "09:00") {
+        new Notification("Pending Task!", { body: `You missed: ${t.task} from ${taskDate}` });
+      }
+    });
+  };
+  const interval = setInterval(checkTasks, 60000); 
+  return () => clearInterval(interval);
+}, [tasks]);
 
     // useEffect: Initial load + Socket listeners
     useEffect(() => {
@@ -1237,6 +1268,8 @@
           setSingleTask={setSingleTask}
           singleColor={singleColor}
           setSingleColor={setSingleColor}
+          singleTaskTime={singleTaskTime}
+          setSingleTaskTime={setSingleTaskTime}
           singleStartDate={singleStartDate}
           setSingleStartDate={setSingleStartDate}
           repeat={repeat}
